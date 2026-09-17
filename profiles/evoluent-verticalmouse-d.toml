@@ -1,0 +1,56 @@
+# mouse-remap profile: Evoluent VerticalMouse D (USB 1a7c:0197)
+#
+# This mouse reports six buttons (evdev 272-277) and a vertical wheel with
+# hi-res events. Physical positions, as reported by one unit:
+#   BTN_LEFT   272  index finger (left click)
+#   BTN_RIGHT  273  lowest finger button
+#   BTN_MIDDLE 274  middle finger button
+#   BTN_SIDE   275  thumb button, top
+#   BTN_EXTRA  276  scroll-wheel click
+#   BTN_FORWARD 277 thumb button, bottom
+# Check yours with:  mouse-remap --identify
+#
+#   left button               single click (drags work normally)
+#   middle finger button      double click
+#   lowest finger button      triple click
+#   thumb top                 right click (press-and-hold aware)
+#   thumb bottom              COSMIC workspace overview (Super+W)
+#   wheel tap                 play/pause
+#   wheel held + left         volume down
+#   wheel held + right        volume up
+#   wheel held + scroll       Page Down / Page Up
+#   plain scroll              slowed down by scroll_divisor
+
+[device]
+name = "Evoluent VerticalMouse D"
+vendor = 0x1a7c
+product = 0x0197
+
+[options]
+# 1 = native wheel speed, 2 = half, 1.6 = a bit slower. Remainders carry over.
+scroll_divisor = 1.6
+# 50 ms between synthetic clicks: faster and toolkits merge the clicks.
+click_gap_ms = 50
+click_hold_ms = 15
+# COSMIC needs a short gap between the keys of a shortcut.
+key_gap_ms = 30
+
+[buttons]
+BTN_LEFT = "pass"
+BTN_MIDDLE = { click = 2 }
+BTN_RIGHT = { click = 3 }
+BTN_SIDE = { button = "BTN_RIGHT" }
+BTN_FORWARD = { combo = ["KEY_LEFTMETA", "KEY_W"] }
+
+# The wheel click is a layer key: tap it for play/pause, hold it to shift
+# the other buttons and the wheel.
+[layers.BTN_EXTRA]
+tap = { key = "KEY_PLAY" }
+scroll_up = { key = "KEY_PAGEUP" }
+scroll_down = { key = "KEY_PAGEDOWN" }
+
+[layers.BTN_EXTRA.buttons]
+# Volume is set directly through PipeWire rather than with media keys,
+# which a desktop's own shortcut settings can intercept.
+BTN_LEFT = { exec = ["wpctl", "set-volume", "@DEFAULT_AUDIO_SINK@", "5%-"] }
+BTN_RIGHT = { exec = ["wpctl", "set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", "5%+"] }

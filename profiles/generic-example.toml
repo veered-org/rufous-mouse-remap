@@ -1,0 +1,50 @@
+# mouse-remap profile template for any mouse with extra buttons.
+#
+# 1. Find your mouse:        mouse-remap --list-devices
+# 2. Find its button codes:  mouse-remap --identify --profile this-file.toml
+#    (press each button; the evdev name and number are printed)
+# 3. Fill in the sections below, then check the file:
+#                            mouse-remap --check --profile this-file.toml
+#
+# Buttons are evdev names (BTN_SIDE, BTN_EXTRA, BTN_FORWARD, BTN_BACK, BTN_TASK)
+# or numeric codes as strings ("275"). Buttons not listed are left untouched.
+#
+# Actions:
+#   "pass"                                  leave the button alone
+#   "disable"                               swallow the button
+#   { click = 2 }                           N left clicks
+#   { button = "BTN_MIDDLE" }               behave as another mouse button
+#   { key = "KEY_PLAYPAUSE" }               tap a key (names from linux/input-event-codes.h)
+#   { hold_key = "KEY_LEFTCTRL" }           hold a key while the button is held
+#   { combo = ["KEY_LEFTCTRL", "KEY_C"] }   a shortcut: pressed in order, released in reverse
+#   { exec = ["notify-send", "hello"] }     run a program (argv list, no shell)
+
+[device]
+# Any combination; all given fields must match. Name is a case-insensitive
+# substring of the device name. Ids are the USB vendor/product ids from lsusb.
+name = "My Mouse"
+# vendor = 0x046d
+# product = 0xc52b
+# Or pin an exact node instead:
+# path = "/dev/input/by-id/usb-Vendor_My_Mouse-event-mouse"
+
+[options]
+scroll_divisor = 1       # 1 = unchanged; 2 = half speed
+click_gap_ms = 50
+click_hold_ms = 15
+key_gap_ms = 30
+
+[buttons]
+BTN_SIDE = { combo = ["KEY_LEFTALT", "KEY_LEFT"] }      # back
+BTN_EXTRA = { combo = ["KEY_LEFTALT", "KEY_RIGHT"] }    # forward
+
+# Optional: make a button a layer key. Tap it for `tap`; hold it and the
+# other buttons and the wheel use the actions listed under the layer.
+# [layers.BTN_MIDDLE]
+# tap = { key = "KEY_PLAYPAUSE" }
+# scroll_up = { key = "KEY_VOLUMEUP" }
+# scroll_down = { key = "KEY_VOLUMEDOWN" }
+#
+# [layers.BTN_MIDDLE.buttons]
+# BTN_LEFT = { key = "KEY_PREVIOUSSONG" }
+# BTN_RIGHT = { key = "KEY_NEXTSONG" }

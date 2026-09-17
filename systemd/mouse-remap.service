@@ -1,0 +1,12 @@
+[Unit]
+Description=mouse-remap: remap mouse buttons via evdev/uinput
+Documentation=https://github.com/veered-org/redshift-cosmic-tools/tree/main/mouse-remap
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/mouse-remap
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
