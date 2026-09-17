@@ -15,6 +15,14 @@ nothing on Wayland.
 Behaviour comes from a small TOML profile. A profile for the **Evoluent
 VerticalMouse D** is included, as is a commented template for any other mouse.
 
+## Please test before relying on it
+
+This is shared as-is, with no warranty. It works on my own computers, but your system,
+settings and software versions may differ, so please try it in a safe setting first.
+If something doesn't work, you can ask Claude (or another AI coding assistant) to look
+into it, and I'd appreciate hearing what you found and how you fixed it. You are also
+welcome to just let me know at support@veered.org, and I'll look into it.
+
 ## Requirements
 
 - Python 3.11 or newer (for `tomllib`) and python-evdev:
