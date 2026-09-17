@@ -1,4 +1,4 @@
-# Linux Mouse Button Remapper for Wayland and X11 (Rufous)
+# Linux Mouse Button Remapper (Rufous)
 
 *Why Rufous? A red-brown found in the names of small animals, like the rufous mouse lemur.*
 
@@ -160,7 +160,7 @@ The tests exercise every gesture of the Evoluent profile, the profile loader and
 its error messages, and the installer in a throwaway HOME. They open no input
 devices and create no uinput devices.
 
-## Files
+## Information for nerds: the files
 
 | File | Purpose |
 | --- | --- |
