@@ -1,4 +1,4 @@
-# Rufous: Map extra mouse buttons to keys, shortcuts and commands
+# Linux Mouse Button Remapper for Wayland and X11 (Rufous)
 
 *Why Rufous? A red-brown found in the names of small animals, like the rufous mouse lemur.*
 
