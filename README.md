@@ -4,6 +4,8 @@
 
 **Runs on:** Any Linux desktop, Wayland or X11 (it works below the desktop, through evdev and uinput).
 
+**Version 1.0.**
+
 Part of [Veered](https://veered.org): free tools, shared as-is. Questions: support@veered.org
 
 Map a mouse's extra buttons to clicks, keys, shortcuts, commands and
@@ -14,6 +16,10 @@ nothing on Wayland.
 
 Behaviour comes from a small TOML profile. A profile for the **Evoluent
 VerticalMouse D** is included, as is a commented template for any other mouse.
+
+![A mouse profile, and the check that validates it](docs/screenshot.jpg)
+
+*A profile is a small text file: one line per button. `--check` tells you it is sound before you use it.*
 
 ## Please test before relying on it
 
