@@ -29,7 +29,7 @@ If something doesn't work, you can ask Claude (or another AI coding assistant) t
 into it, and I'd appreciate hearing what you found and how you fixed it. You are also
 welcome to just let me know at support@veered.org, and I'll look into it.
 
-## Requirements
+## Information for nerds: requirements and the rest of the detail
 
 - Python 3.11 or newer (for `tomllib`) and python-evdev:
   `sudo apt install python3-evdev`
@@ -38,7 +38,7 @@ welcome to just let me know at support@veered.org, and I'll look into it.
 - Do not run another remapper (input-remapper, keyd, etc.) on the same mouse;
   only one program can grab it.
 
-## Install
+### Install
 
 ```bash
 ./install.sh --profile evoluent-verticalmouse-d   # or: --profile generic-example
@@ -55,7 +55,7 @@ systemd **user** unit. Pass `--enable` to start the service straight away.
 After editing the profile: `mouse-remap --check`, then
 `systemctl --user restart mouse-remap`.
 
-## Making a profile for your mouse
+### Making a profile for your mouse
 
 ```bash
 mouse-remap --list-devices                     # find the name or vendor:product
@@ -128,7 +128,7 @@ Tips:
 - Commands from `exec` run as your user with the service's environment. A systemd
   user service has your session bus, so `wpctl`, `playerctl` and `notify-send` work.
 
-## Permissions
+### Permissions
 
 `mouse-remap` needs to read one input device and write `/dev/uinput`. Pick one:
 
@@ -148,7 +148,7 @@ Either way, write access to `/dev/uinput` lets programs you run inject input
 events. That is inherent to any uinput remapper; running it as root instead does
 not reduce the risk.
 
-## Uninstall
+### Uninstall
 
 ```bash
 systemctl --user disable --now mouse-remap
@@ -156,7 +156,7 @@ systemctl --user disable --now mouse-remap
 sudo ./install-udev-rule.sh --remove
 ```
 
-## Tests
+### Tests
 
 ```bash
 python3 -m unittest discover -s tests -v
