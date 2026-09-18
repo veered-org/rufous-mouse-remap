@@ -2,7 +2,7 @@
 
 *Why Rufous? A red-brown found in the names of small animals, like the rufous mouse lemur.*
 
-**Runs on:** Any Linux desktop, Wayland or X11 (it works below the desktop, through evdev and uinput).
+**Runs on** any Linux desktop — it works underneath the desktop, so it does not matter which one you use.
 
 **Version 1.0.**
 
