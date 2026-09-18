@@ -29,7 +29,7 @@ If something doesn't work, you can ask Claude (or another AI coding assistant) t
 into it, and I'd appreciate hearing what you found and how you fixed it. You are also
 welcome to just let me know at support@veered.org, and I'll look into it.
 
-## Information for nerds: requirements and the rest of the detail
+## Information for nerds: requirements, install, profiles and permissions
 
 - Python 3.11 or newer (for `tomllib`) and python-evdev:
   `sudo apt install python3-evdev`
