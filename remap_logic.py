@@ -17,7 +17,14 @@ Behaviour comes from a Profile (see remap_profile.py). A profile maps buttons to
 actions, can divide the scroll wheel down, and can turn any button into a
 "layer" key: while it is held, other buttons and the wheel get different
 actions, and a clean tap (nothing else used) fires the layer's own tap action.
+A chord is lighter than a layer: the held button keeps its normal action, and
+only the listed second buttons change. If that normal action is a one-shot
+(clicks, a key, a combo, a command) it waits for the release and is dropped when
+the chord was used, so the chord does not also click what is under the pointer. A double press swaps the second of two
+quick presses for another action; the first one still fires at once.
 """
+
+import time
 
 from evdev import ecodes as e
 
@@ -48,6 +55,9 @@ class Remapper:
         self.hi_res_carry = 0.0
         self.coarse_carry = 0.0
         self.scroll_dir = 0
+        self.chord_held = []       # chord buttons that are down, oldest first
+        self.deferred = {}         # chord button -> action to fire on release
+        self.last_press = {}       # double-press buttons: code -> time
 
     # compatibility names used by the daemon's debug log
     @property
@@ -58,7 +68,8 @@ class Remapper:
     def wheel_used(self):
         return self.layer_used
 
-    def handle(self, type_, code, value):
+    def handle(self, type_, code, value, now=None):
+        self.now = time.monotonic() if now is None else now
         if type_ == e.EV_REL:
             return self._rel(code, value)
         if type_ == e.EV_KEY:
@@ -136,6 +147,8 @@ class Remapper:
     def _owned(self, code):
         p = self.profile
         return (code in p.buttons or code in p.layers
+                or code in p.chords or code in p.double_press
+                or any(code in second for second in p.chords.values())
                 or any(code in layer.buttons for layer in p.layers.values()))
 
     def _key(self, code, value):
@@ -178,12 +191,28 @@ class Remapper:
             if code in layer.buttons:
                 self.layer_used = True
                 return self._start(code, layer.buttons[code])
+        for held in reversed(self.chord_held):
+            second = self.profile.chords[held]
+            if code in second:
+                if held in self.deferred:
+                    self.deferred[held] = SWALLOW
+                return self._start(code, second[code])
+        if code in self.profile.chords:
+            self.chord_held.append(code)
+        if code in self.profile.double_press:
+            last = self.last_press.pop(code, None)
+            if last is not None and self.now - last <= self.profile.double_press_window:
+                return self._start(code, self.profile.double_press[code])
+            self.last_press[code] = self.now  # a third press starts fresh
         if code in self.profile.buttons:
             return self._start(code, self.profile.buttons[code])
         return [PASS]
 
     def _start(self, code, action):
         kind = action[0]
+        if code in self.chord_held and kind in ("click", "key", "combo", "exec"):
+            self.deferred[code] = action
+            return [SWALLOW]
         if kind == "pass":
             return [PASS]
         if kind == "btn":
@@ -198,6 +227,11 @@ class Remapper:
         return [action, SWALLOW]
 
     def _release(self, code):
+        if code in self.chord_held:
+            self.chord_held.remove(code)
+        if code in self.deferred:
+            action = self.deferred.pop(code)
+            return [SWALLOW] if action == SWALLOW else [action, SWALLOW]
         if code in self.swallowed:
             self.swallowed.discard(code)
             return [SWALLOW]

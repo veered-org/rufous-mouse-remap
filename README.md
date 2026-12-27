@@ -4,7 +4,10 @@
 
 **Runs on** any Linux desktop — it works underneath the desktop, so it does not matter which one you use.
 
-**Version 1.0.**
+**Version 1.1.**
+
+New in 1.1: hold one button and press another (for example, Back or Close), and
+press a button twice (for example, to refresh the page).
 
 Part of [Veered](https://veered.org): free tools, shared as-is. Questions: support@veered.org
 
@@ -82,11 +85,18 @@ scroll_divisor = 1.6     # 1 = unchanged, 2 = half speed; remainders carry over
 click_gap_ms = 50        # between synthetic clicks
 click_hold_ms = 15       # how long each synthetic click is held
 key_gap_ms = 30          # between the keys of a combo
+double_press_ms = 350    # how close together two presses must be
 
 [buttons]                # buttons not listed pass through untouched
 BTN_MIDDLE = { click = 2 }
 BTN_SIDE = { button = "BTN_RIGHT" }
 BTN_FORWARD = { combo = ["KEY_LEFTMETA", "KEY_W"] }
+
+[chords.BTN_LEFT]        # while BTN_LEFT is held (it still clicks and drags)
+BTN_SIDE = { button = "BTN_SIDE" }      # back
+
+[double_press]           # the second of two quick presses
+BTN_MIDDLE = { key = "KEY_F5" }
 
 [layers.BTN_EXTRA]       # hold BTN_EXTRA to shift; tap it for `tap`
 tap = { key = "KEY_PLAY" }
@@ -119,6 +129,16 @@ wheel use the layer's actions; other buttons keep their normal mapping. Releasin
 the layer button without having used the layer fires `tap`. Holding the layer
 button while scrolling swallows both the coarse and the hi-res wheel streams, so
 the page does not also scroll.
+
+Chords: `[chords.X]` changes other buttons while X is held, and X keeps its own
+action. If X is a plain button, its press goes through at once, so a chord on
+`BTN_LEFT` also clicks whatever is under the pointer. If X is mapped to clicks, a
+key, a combo or a command, that waits until X is released and is skipped when the
+chord was used. An active layer wins over a chord.
+
+Double presses: the first press fires its normal action at once, with no waiting,
+and a second press within `double_press_ms` fires the `[double_press]` action
+instead. A layer button cannot be used in a chord or a double press.
 
 Tips:
 

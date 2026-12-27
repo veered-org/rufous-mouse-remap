@@ -55,7 +55,7 @@ class Gestures(unittest.TestCase):
         self.check([(KEY, MIDDLE, 1), (KEY, MIDDLE, 0)], [("click", 2), S, S])
 
     def test_right_is_triple_click(self):
-        self.check([(KEY, RIGHT, 1), (KEY, RIGHT, 0)], [("click", 3), S, S])
+        self.check([(KEY, RIGHT, 1), (KEY, RIGHT, 0)], [S, ("click", 3), S])
 
     def test_side_top_is_hold_aware_right_click(self):
         self.check([(KEY, SIDE_TOP, 1), (KEY, SIDE_TOP, 0)],
@@ -66,6 +66,51 @@ class Gestures(unittest.TestCase):
 
     def test_wheel_tap_is_play_pause(self):
         self.check([(KEY, WHEEL, 1), (KEY, WHEEL, 0)], [S, ("key", e.KEY_PLAY), S])
+
+    # left held + side top = back
+    def test_left_held_side_top_is_back(self):
+        self.check([(KEY, LEFT, 1), (KEY, SIDE_TOP, 1), (KEY, SIDE_TOP, 0), (KEY, LEFT, 0)],
+                   [P, ("btn", e.BTN_SIDE, 1), S, ("btn", e.BTN_SIDE, 0), S, P])
+
+    def test_side_top_after_left_released_is_right_click(self):
+        self.check([(KEY, LEFT, 1), (KEY, LEFT, 0), (KEY, SIDE_TOP, 1), (KEY, SIDE_TOP, 0)],
+                   [P, P, ("btn", e.BTN_RIGHT, 1), S, ("btn", e.BTN_RIGHT, 0), S])
+
+    def test_back_releases_cleanly_if_left_goes_first(self):
+        self.check([(KEY, LEFT, 1), (KEY, SIDE_TOP, 1), (KEY, LEFT, 0), (KEY, SIDE_TOP, 0)],
+                   [P, ("btn", e.BTN_SIDE, 1), S, P, ("btn", e.BTN_SIDE, 0), S])
+
+    def test_volume_down_left_does_not_arm_back(self):
+        self.check([(KEY, WHEEL, 1), (KEY, LEFT, 1), (KEY, SIDE_TOP, 1)],
+                   [S, ("exec", VOLUME_DOWN), S, ("btn", e.BTN_RIGHT, 1), S])
+
+    # right held + side top = close
+    def test_right_held_side_top_is_close(self):
+        close = ("combo", [e.KEY_LEFTCTRL, e.KEY_W])
+        self.check([(KEY, RIGHT, 1), (KEY, SIDE_TOP, 1), (KEY, SIDE_TOP, 0), (KEY, RIGHT, 0)],
+                   [S, close, S, S, S])
+        self.check([(KEY, RIGHT, 1), (KEY, SIDE_TOP, 1), (KEY, RIGHT, 0), (KEY, SIDE_TOP, 0)],
+                   [S, close, S, S, S])
+
+    def test_right_works_normally_after_close(self):
+        r = Remapper(PROFILE)
+        feed([(KEY, RIGHT, 1), (KEY, SIDE_TOP, 1), (KEY, SIDE_TOP, 0), (KEY, RIGHT, 0)], r)
+        self.assertEqual(feed([(KEY, RIGHT, 1), (KEY, RIGHT, 0)], r), [S, ("click", 3), S])
+
+    # two quick middle presses = F5
+    def middle_at(self, *times):
+        return feed([ev for t in times
+                     for ev in ((KEY, MIDDLE, 1, t), (KEY, MIDDLE, 0, t + 0.05))])
+
+    def test_double_middle_is_refresh(self):
+        self.assertEqual(self.middle_at(10, 10.3), [("click", 2), S, S, ("key", e.KEY_F5), S, S])
+
+    def test_slow_middle_presses_stay_double_clicks(self):
+        self.assertEqual(self.middle_at(10, 10.5), [("click", 2), S, S] * 2)
+
+    def test_third_middle_press_starts_fresh(self):
+        self.assertEqual(self.middle_at(10, 10.2, 10.4),
+                         [("click", 2), S, S, ("key", e.KEY_F5), S, S, ("click", 2), S, S])
 
     # the wheel-held layer
     def test_wheel_left_volume_down(self):
@@ -120,7 +165,7 @@ class Gestures(unittest.TestCase):
                    [S, ("exec", VOLUME_DOWN), S, S, S])
 
     def test_autorepeat_swallowed(self):
-        self.check([(KEY, RIGHT, 1), (KEY, RIGHT, 2), (KEY, RIGHT, 0)], [("click", 3), S, S, S])
+        self.check([(KEY, RIGHT, 1), (KEY, RIGHT, 2), (KEY, RIGHT, 0)], [S, S, ("click", 3), S])
 
     def test_scroll_then_release_wheel_no_play_pause(self):
         self.check([(KEY, WHEEL, 1), (REL, e.REL_WHEEL, -1), (KEY, WHEEL, 0)],

@@ -284,6 +284,8 @@ def main(argv=None):
     if args.check:
         print(f"profile ok: {args.profile}")
         print(f"  {len(profile.buttons)} button mapping(s), {len(profile.layers)} layer(s), "
+              f"{sum(map(len, profile.chords.values()))} chord(s), "
+              f"{len(profile.double_press)} double press(es), "
               f"scroll divisor {profile.scroll_divisor}")
         if args.no_probe:
             return 0

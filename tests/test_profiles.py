@@ -41,6 +41,15 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(set(p.layers), {e.BTN_EXTRA})
         self.assertEqual(p.layers[e.BTN_EXTRA].tap, ("key", e.KEY_PLAY))
 
+    def test_layer_key_cannot_be_chorded_or_double_pressed(self):
+        base = '[device]\nname = "x"\n[layers.BTN_EXTRA]\ntap = { key = "KEY_PLAY" }\n'
+        for extra in ('[chords.BTN_EXTRA]\nBTN_SIDE = "disable"',
+                      '[chords.BTN_LEFT]\nBTN_EXTRA = "disable"',
+                      '[chords.BTN_LEFT]\nBTN_LEFT = "disable"',
+                      '[double_press]\nBTN_EXTRA = { key = "KEY_F5" }'):
+            with self.assertRaises(ProfileError):
+                parse(base + extra)
+
     def test_action_forms(self):
         p = parse('''
 [device]

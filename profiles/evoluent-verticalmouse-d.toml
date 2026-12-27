@@ -12,8 +12,11 @@
 #
 #   left button               single click (drags work normally)
 #   middle finger button      double click
-#   lowest finger button      triple click
+#   middle pressed twice      refresh (F5)
+#   lowest finger button      triple click (when released)
 #   thumb top                 right click (press-and-hold aware)
+#   left held + thumb top     back
+#   lowest held + thumb top   close the tab or window (Ctrl+W)
 #   thumb bottom              COSMIC workspace overview (Super+W)
 #   wheel tap                 play/pause
 #   wheel held + left         volume down
@@ -34,6 +37,8 @@ click_gap_ms = 50
 click_hold_ms = 15
 # COSMIC needs a short gap between the keys of a shortcut.
 key_gap_ms = 30
+# Two presses this close together count as a double press.
+double_press_ms = 350
 
 [buttons]
 BTN_LEFT = "pass"
@@ -41,6 +46,20 @@ BTN_MIDDLE = { click = 2 }
 BTN_RIGHT = { click = 3 }
 BTN_SIDE = { button = "BTN_RIGHT" }
 BTN_FORWARD = { combo = ["KEY_LEFTMETA", "KEY_W"] }
+
+# Hold left, press thumb top: the mouse's own Back button, which browsers and
+# file managers understand. Left still clicks and drags as usual.
+[chords.BTN_LEFT]
+BTN_SIDE = { button = "BTN_SIDE" }
+
+# Hold the lowest finger button, press thumb top: close. The triple click waits
+# for the release, so it does not fire when the chord is used.
+[chords.BTN_RIGHT]
+BTN_SIDE = { combo = ["KEY_LEFTCTRL", "KEY_W"] }
+
+# The first press still double-clicks at once; the second sends F5 instead.
+[double_press]
+BTN_MIDDLE = { key = "KEY_F5" }
 
 # The wheel click is a layer key: tap it for play/pause, hold it to shift
 # the other buttons and the wheel.
